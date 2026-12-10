@@ -1,5 +1,5 @@
 import { FOOD_ITEMS } from '../data/foodkeeper-data.js';
-import { calculateFreshness } from '../data/calculator.js';
+import { calculateFreshness, localDateString } from '../data/calculator.js';
 import { sound } from '../audio/sounds.js';
 
 export class FreshnessCalculatorUI {
@@ -9,7 +9,7 @@ export class FreshnessCalculatorUI {
     this.selectedFood = FOOD_ITEMS[0]; // default whole milk
     this.selectedStorage = 'fridge';
     this.isOpened = false;
-    this.selectedDate = new Date().toISOString().split('T')[0];
+    this.selectedDate = localDateString();
 
     this.init();
   }
@@ -27,7 +27,7 @@ export class FreshnessCalculatorUI {
             </div>
             <div>
               <h3 class="text-xl font-bold text-white font-display">Will It Expire? Smart Calculator</h3>
-              <p class="text-xs text-slate-400">Calculate remaining days, freshness percentage, and safe consumption window.</p>
+              <p class="text-xs text-slate-400">Estimate storage dates for planning. This does not determine whether food is safe.</p>
             </div>
           </div>
         </div>
@@ -79,7 +79,7 @@ export class FreshnessCalculatorUI {
             <!-- 4. Date Purchased / Opened Picker -->
             <div>
               <label class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Date Purchased or Opened</label>
-              <input id="calc-date-input" type="date" value="${this.selectedDate}" class="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400 transition-colors">
+              <input id="calc-date-input" type="date" max="${localDateString()}" value="${this.selectedDate}" class="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400 transition-colors">
             </div>
 
           </div>
@@ -108,7 +108,7 @@ export class FreshnessCalculatorUI {
                   <span id="calc-status-badge" class="inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full border mb-1.5"></span>
                   <h4 id="calc-status-title" class="text-xl font-bold text-white font-display"></h4>
                   <div class="text-xs text-slate-400 mt-1 font-mono">
-                    Estimated Expiry: <span id="calc-expiry-date" class="text-white font-bold"></span>
+                    Estimated storage date: <span id="calc-expiry-date" class="text-white font-bold"></span>
                   </div>
                 </div>
 
@@ -242,18 +242,23 @@ export class FreshnessCalculatorUI {
       gaugeBar.style.strokeDashoffset = offset;
       gaugeBar.style.stroke = result.color;
     }
-    if (percentVal) percentVal.textContent = `${result.percentage}%`;
+    const invalid = result.status === 'invalid';
+    const saveButton = document.getElementById('calc-save-pantry-btn');
+    if (saveButton) saveButton.disabled = invalid || result.isUnsafeStorage;
+    if (percentVal) percentVal.textContent = invalid ? '—' : `${result.percentage}%`;
     if (statusBadge) {
       statusBadge.textContent = result.statusText;
       statusBadge.className = `inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full border mb-1.5 ${result.badgeClass}`;
     }
     if (statusTitle) {
-      if (result.daysRemaining > 0) {
+      if (invalid || result.isUnsafeStorage) {
+        statusTitle.textContent = result.statusText;
+      } else if (result.daysRemaining > 0) {
         statusTitle.textContent = `${result.daysRemaining} ${result.daysRemaining === 1 ? 'Day' : 'Days'} Remaining`;
       } else if (result.daysRemaining === 0) {
-        statusTitle.textContent = `Expires Today!`;
+        statusTitle.textContent = `Estimated window ends today`;
       } else {
-        statusTitle.textContent = `Expired ${Math.abs(result.daysRemaining)} Days Ago`;
+        statusTitle.textContent = `Past estimate by ${Math.abs(result.daysRemaining)} days`;
       }
     }
     if (expiryDate) expiryDate.textContent = result.expiryDate || 'N/A';

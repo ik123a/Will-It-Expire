@@ -1,6 +1,6 @@
 # 🥛 Will It Expire? — 3D Interactive Food Freshness & Storage Intelligence
 
-> **A modern 3D WebGL kitchen environment powered by USDA FoodKeeper data to help you know exactly when food expires, prevent foodborne illness, and track household food waste reduction.**
+> **A modern 3D WebGL kitchen environment powered by USDA FoodKeeper data for exploring storage estimates and tracking pantry items. The calculator and checklist cannot confirm whether food is safe.**
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-will--it--expire.vercel.app-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://will-it-expire.vercel.app/)
 [![Vercel Dashboard](https://img.shields.io/badge/Vercel_Dashboard-Project_Status-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/ik123as-projects/will-it-expire)
@@ -45,7 +45,7 @@ Explore an interactive 3D kitchen with realistic materials, subway backsplash, m
 ---
 
 ### 2. 🔬 Deep Food Inspector & USDA Spoilage Guide
-Click any food item in the 3D scene or search the database to open the Inspector Drawer with scientific shelf lives, **sensory spoilage checklists (Look / Smell / Touch)**, and microbial pathogen profiles (*Listeria*, *Salmonella*, *E. coli*, *Botulinum*).
+Click any food item in the 3D scene or search the database to open the Inspector Drawer with illustrative storage estimates, **sensory spoilage checklists (Look / Smell / Touch)**, and microbial pathogen profiles (*Listeria*, *Salmonella*, *E. coli*, *Botulinum*).
 
 ![Food Inspector Drawer](docs/screenshots/inspector_drawer.png)
 *Figure 3: Whole Milk inspection drawer showing optimal storage, shelf life grid, and microbiological risks.*
@@ -53,7 +53,7 @@ Click any food item in the 3D scene or search the database to open the Inspector
 ---
 
 ### 3. 🩺 "Can I Eat This?" Sensory Diagnostic Decision Tree
-An interactive step-by-step diagnostic tool that evaluates room temperature exposure time (>2 hrs in the Danger Zone), visible mold fuzz, sour/ammonia odors, slime, and bloated cans to give instant FDA/USDA-backed safety verdicts.
+An interactive step-by-step diagnostic tool that evaluates room temperature exposure time (>2 hrs in the Danger Zone), visible mold fuzz, sour/ammonia odors, slime, and bloated cans to show reported warning signs. No warning signs does not mean the food is safe to eat.
 
 ![Safety Wizard](docs/screenshots/safety_wizard.png)
 *Figure 4: Sensory Diagnostic Decision Tree with real-time risk assessment.*
@@ -123,6 +123,20 @@ Open your browser and navigate to **`http://localhost:3000/`**.
 npm run build
 ```
 The optimized production build will be generated in the `dist/` directory.
+
+---
+
+## Verify the calendar and checklist
+
+```bash
+npm ci
+npm test
+npm run build
+```
+
+The tests cover local purchase dates, daylight-saving transitions, invalid and future dates, and the checklist’s no-clearance state. Browser operation still requires WebGL. These are app behavior checks, not a validation of the food-safety database.
+
+The official [FoodKeeper](https://www.foodsafety.gov/keep-food-safe/foodkeeper-app) focuses on freshness and quality. [USDA explains why appearance, smell, or taste cannot establish safety](https://ask.fsis.usda.gov/article/Can-bacteria-grow-in-the-refrigerator). Use package instructions and official storage guidance rather than relying on this demo as a safety decision.
 
 ---
 
