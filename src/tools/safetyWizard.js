@@ -3,7 +3,7 @@ import { sound } from '../audio/sounds.js';
 /**
  * "Can I Eat This?" Interactive Food Safety Diagnostic Decision Tree
  * Evaluates food category, temperature history, sensory factors, and mold penetration
- * to render an instant FDA/USDA-backed safety verdict.
+ * to flag reported warning signs; cannot determine safety.
  */
 export class SafetyWizardUI {
   constructor({ containerId, onOpenFoodDetails }) {
@@ -64,7 +64,7 @@ export class SafetyWizardUI {
           badge: '⚠️ CONDITIONAL SALVAGE: CUT WITH 1-INCH MARGIN',
           title: 'Trim 1 Inch Around Mold and Consume Rest',
           explanation: 'On dense foods with low moisture (Hard Cheddar, Parmesan, Carrots, Cabbage, Bell Peppers), mold hyphae cannot penetrate deeply. You can safely cut at least 1 inch (2.5 cm) around and below the mold spot. Do not let the knife touch the mold to prevent cross-contamination.',
-          action: 'Carve out a 1-inch perimeter around the mold with a clean knife. The remaining block is safe to eat.',
+          action: 'Carve out a 1-inch perimeter around the mold with a clean knife. Check USDA’s guidance for the exact food; this tool cannot tell if the remaining portion is safe.',
           colorClass: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
           pathogen: 'Surface Penicillium / Aspergillus Molds'
         };
@@ -94,28 +94,14 @@ export class SafetyWizardUI {
       };
     }
 
-    // 5. Hard pantry dry goods left at room temp
-    if (foodType === 'pantry_dry') {
-      return {
-        level: 'safe',
-        badge: '✅ SAFE TO CONSUME: PANTRY STABLE',
-        title: 'Safe to Eat (Inspect for Weevils or Stale Flavor)',
-        explanation: 'Dry pantry goods (White Rice, Dry Pasta, Rolled Oats, Pure Honey, Granulated Sugar, Salt) have low water activity (Aw < 0.6) and cannot support pathogenic bacterial reproduction at room temperature.',
-        action: 'Safe to prepare. Ensure dry storage away from moisture.',
-        colorClass: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
-        pathogen: 'Extremely Low Pathogen Risk'
-      };
-    }
-
-    // Default Safe Verdict
     return {
-      level: 'safe',
-      badge: '✅ FOOD SAFETY CRITERIA PASSED: SAFE TO EAT',
-      title: 'Optimal Sensory & Biological Condition',
-      explanation: 'No signs of temperature abuse, microbial gas, mold penetration, or sensory spoilage detected. If kept properly stored in the refrigerator or pantry within standard USDA timelines, this food is safe to prepare and enjoy.',
-      action: 'Safe to consume. Follow recommended cooking temperatures (165°F for poultry, 160°F for ground beef, 145°F for steaks/seafood).',
-      colorClass: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
-      pathogen: 'Nominal Bacterial Baseline'
+      level: 'unknown',
+      badge: 'NO REPORTED WARNING SIGNS',
+      title: 'This checklist cannot confirm safety',
+      explanation: 'Harmful bacteria may be present even if food looks and smells normal. This checklist cannot verify how food was stored or handled.',
+      action: 'Use the package instructions and official food storage guidance. Never taste food to test its safety.',
+      colorClass: 'text-sky-400 border-sky-500/30 bg-sky-500/10',
+      pathogen: 'Not assessed',
     };
   }
 
@@ -215,7 +201,7 @@ export class SafetyWizardUI {
                 </div>
                 <p class="text-xs text-slate-300 leading-relaxed">${verdict.action}</p>
                 <div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-white/5">
-                  Biological Concern: <span class="text-slate-300">${verdict.pathogen}</span>
+                  Potential concern: <span class="text-slate-300">${verdict.pathogen}</span>
                 </div>
               </div>
 

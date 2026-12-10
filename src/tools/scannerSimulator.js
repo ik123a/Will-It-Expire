@@ -1,3 +1,4 @@
+import { localDateString } from '../data/calculator.js';
 import { FOOD_ITEMS, getFoodById } from '../data/foodkeeper-data.js';
 import { sound } from '../audio/sounds.js';
 
@@ -68,7 +69,7 @@ export class ScannerSimulatorUI {
         options: {
           storage: food.idealStorage,
           isOpened: false,
-          date: new Date().toISOString().split('T')[0]
+          date: localDateString()
         }
       }));
 
@@ -190,7 +191,7 @@ export class ScannerSimulatorUI {
             options: {
               storage: this.scannedItem.idealStorage,
               isOpened: false,
-              date: new Date().toISOString().split('T')[0]
+              date: localDateString()
             }
           }]);
         }
